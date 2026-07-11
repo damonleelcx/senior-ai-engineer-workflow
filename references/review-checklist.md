@@ -25,10 +25,49 @@ check back to the phase that owns it. Flag gaps by phase so the fix has a home.
 ## Prompt (phase 4)
 - [ ] Clear structure: role, instructions, delimited context, examples, explicit
       output format?
+- [ ] System prompt at the right altitude (not brittle if/else, not vague
+      platitudes)?
 - [ ] Untrusted content clearly delimited from instructions?
 - [ ] Grounding + "I don't know" escape hatch for fact-based tasks? Citations
       where relevant?
 - [ ] Sampling params sensible for the task (low temp for extraction/classify)?
+
+## Context engineering (multi-step / agentic systems)
+- [ ] Is the window curated to high-signal tokens, or stuffed "just in case"?
+      (Ablate blocks — do they change the eval score?)
+- [ ] Any context-rot / poisoning / distraction / clash showing up in traces?
+- [ ] Just-in-time retrieval vs. pre-loading everything — appropriate for the
+      state size?
+- [ ] Durable/large state offloaded to external memory (files/notes), not held in
+      the window?
+- [ ] For long horizons: compaction / note-taking / sub-agent isolation in place,
+      and does the thread survive a compaction event?
+
+## Harness engineering (agentic systems)
+- [ ] Tools consolidated to what the model needs (not raw list/get/filter it must
+      chain)? Namespaced, well-described?
+- [ ] Tool results formatted for signal (not raw dumps); truncation flagged, not
+      silent?
+- [ ] Errors returned as actionable, self-correcting messages (not bare stack
+      traces)?
+- [ ] Environment sandboxed and least-privilege? Deterministic logic pushed into
+      code, not the model?
+- [ ] Sub-agents used for context isolation/parallelism where they pay — and not
+      where they just multiply cost?
+- [ ] Reliability built in (retries/backoff, idempotency, timeouts, arg
+      validation)?
+
+## Loop engineering (agentic systems)
+- [ ] Explicit stopping conditions: goal-check, iteration cap, budget, AND
+      no-progress/stall detection?
+- [ ] A verification step that can *reject* and retry (deterministic checks where
+      possible; critic with fresh context otherwise)?
+- [ ] Generation separated from verification (not the generator grading itself)?
+- [ ] Checkpointing/backtracking so a wrong step or reset doesn't lose everything?
+- [ ] Loop pattern matched to task shape (not open-ended ReAct for a knowable
+      structure)?
+- [ ] Termination behavior and steps/tokens-per-task measured, not just final
+      answer?
 
 ## Retrieval (phase 5, if present)
 - [ ] Chunking on semantic boundaries with sensible size/overlap and metadata?

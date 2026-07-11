@@ -53,17 +53,25 @@ Each phase links to a detailed playbook — read it before doing that phase's wo
    graders (exact-match, rubric, LLM-as-judge), and measure a baseline. Nothing
    downstream is trustworthy without this. → [references/evaluation.md](references/evaluation.md)
 
-4. **Engineer the prompt** — Structure, examples, output format, and grounding —
-   iterated against the eval harness, one variable at a time.
-   → [references/prompt-engineering.md](references/prompt-engineering.md)
+4. **Engineer the prompt _and the context_** — Structure, examples, output format,
+   and grounding, iterated against the eval harness one variable at a time. For
+   anything multi-step, this widens into **context engineering** — curating the
+   whole window as state over the trajectory.
+   → [references/prompt-engineering.md](references/prompt-engineering.md) ·
+   [references/context-engineering.md](references/context-engineering.md)
 
 5. **Add retrieval (if the task needs external knowledge)** — Chunking,
    embeddings, retrieval quality, and grounding. Measure retrieval separately
    from generation. → [references/rag.md](references/rag.md)
 
-6. **Add agency (only if the task needs tools/multi-step)** — Tool design, the
-   agent loop, control vs. autonomy, and stopping conditions.
-   → [references/agents.md](references/agents.md)
+6. **Add agency (only if the task needs tools/multi-step)** — Whether to build an
+   agent and how much autonomy to grant. The *craft* of building one well lives in
+   the three agentic disciplines below: **harness engineering** (the tools and
+   scaffolding) and **loop engineering** (the control cycle and stopping
+   conditions), on top of the context engineering from phase 4.
+   → [references/agents.md](references/agents.md) ·
+   [references/harness-engineering.md](references/harness-engineering.md) ·
+   [references/loop-engineering.md](references/loop-engineering.md)
 
 7. **Instrument observability** — Trace every LLM call: inputs, outputs, tokens,
    latency, cost, tool calls, and errors. You cannot debug production blind.
@@ -83,6 +91,44 @@ Each phase links to a detailed playbook — read it before doing that phase's wo
 The loop never truly ends: production failures become new eval cases, and you
 re-enter at phase 3. The eval set is the living memory of the system.
 
+## The three agentic disciplines (the modern core)
+
+The numbered phases give the *order of work*. But for any system beyond a single
+prompt — and above all for agents — the depth is in three cross-cutting crafts.
+This is where a 2026 senior AI engineer actually spends their time; prompt
+wording is a small part of it. They apply mostly during phases 4–6, but they
+govern quality, cost, and reliability across the whole system.
+
+- **Context engineering** — curate *everything the model sees at each step*
+  (system prompt, tools, history, retrieved data, tool results, memory), and
+  manage that window as evolving state over a long trajectory. The context window
+  is a scarce attention budget; the goal is the smallest high-signal set of tokens
+  that gets the job done, plus techniques (compaction, external memory, just-in-
+  time retrieval, sub-agent isolation) for tasks that outgrow one window. This is
+  the successor to prompt engineering as the unit of work.
+  → [references/context-engineering.md](references/context-engineering.md)
+
+- **Harness engineering** — the scaffolding that turns a raw model into an agent:
+  tool design, the execution environment, how tool results are formatted back
+  (feedback engineering), orchestration across sub-agents, and built-in
+  reliability. The model sets the ceiling; the harness determines how much of it
+  you reach. A better tool or a clearer error message often beats any prompt tweak.
+  → [references/harness-engineering.md](references/harness-engineering.md)
+
+- **Loop engineering** — the control cycle the agent runs (gather → decide → act →
+  observe → **verify** → check), and especially **how it stops**: stopping
+  conditions, verification-in-the-loop (generation separated from checking),
+  stall/no-progress detection, budget bounds, and recovery/backtracking. This is
+  what separates an agent that reliably converges from one that burns money
+  wandering toward a plausible-but-wrong answer.
+  → [references/loop-engineering.md](references/loop-engineering.md)
+
+They interlock: the **loop** decides *when* to act, verify, and compact; the
+**harness** provides the tools and environment each step runs in; **context
+engineering** governs *what the model sees* on every pass. Weak in any one and the
+other two can't save the system — and none of them can be tuned by feel, so they
+are all measured against the phase-3 eval harness.
+
 ## How to apply this skill in practice
 
 - **Greenfield "build an AI feature"** → walk phases 1→10 in order. Do not write
@@ -90,6 +136,10 @@ re-enter at phase 3. The eval set is the living memory of the system.
 - **"Improve quality / fix wrong outputs"** → jump to phase 3. If evals exist,
   run them to localize the failure (retrieval? prompt? model?). If they don't,
   build a minimal eval set from the failing examples first, then optimize.
+- **"My agent is slow / expensive / wanders / gets stuck"** → this is loop and
+  context engineering, not prompt wording. Check stopping conditions and
+  verification (loop-engineering.md), tool/feedback quality (harness-
+  engineering.md), and window bloat/rot (context-engineering.md).
 - **"Productionize this prototype"** → phases 7→10 are usually the gap. Audit
   observability, testing, cost, and rollout safety.
 - **"Review this AI code"** → use the checklist in
@@ -113,6 +163,15 @@ These are the mistakes that separate a demo from a product. If you see the user
   a feature dies in finance review. (phase 9)
 - Shipping without a kill switch or output guardrails → an LLM in production
   needs a way to be turned off and a boundary on what it can emit. (phase 10)
+- Stuffing the context window with everything that might help → more tokens dilute
+  attention, invite context rot, and cost more. Curate the smallest high-signal
+  set. (context engineering)
+- Blaming the prompt for a bad tool or a noisy tool result → fix the harness. A
+  clearer tool description or an actionable error message often beats any prompt
+  edit. (harness engineering)
+- An agent loop with no verification step and no stall/stop conditions → it
+  produces plausible-but-wrong output and burns budget wandering. Add a verifier
+  that can reject, and real stopping conditions. (loop engineering)
 - Prompt injection / tool-use security treated as an afterthought → any system
   that puts untrusted text near tools is an injection target. (phase 8)
 

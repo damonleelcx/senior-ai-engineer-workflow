@@ -8,6 +8,12 @@ scope → design → **evals before optimization** → prompt/RAG/agents → obs
 The guiding principle: **you cannot improve what you cannot measure.** Build the
 evaluation harness *before* you optimize the prompt.
 
+For agentic systems it goes deeper than prompts, into the three modern crafts a
+senior AI engineer actually spends their time on: **context engineering** (curate
+the whole window as state), **harness engineering** (the tools/environment/feedback
+around the model), and **loop engineering** (the control cycle — verification and
+stopping conditions). All three are measured against the same eval harness.
+
 ## What's in here
 
 ```
@@ -17,8 +23,11 @@ references/
   system-design.md               # phase 2 — pick the simplest adequate pattern
   evaluation.md                  # phase 3 — build the eval harness FIRST
   prompt-engineering.md          # phase 4 — optimize the prompt against evals
+  context-engineering.md         # curate the whole window as state (agentic core)
+  harness-engineering.md         # tools/environment/feedback around the model
+  loop-engineering.md            # the control cycle: verify + stop conditions
   rag.md                         # phase 5 — retrieval, measured separately
-  agents.md                      # phase 6 — tool loops, constrained
+  agents.md                      # phase 6 — when to build an agent, and autonomy
   observability.md               # phase 7 — trace every call
   testing.md                     # phase 8 — deterministic + regression + adversarial
   cost-and-performance.md        # phase 9 — model tiering, caching, streaming
@@ -44,9 +53,12 @@ via progressive disclosure, so only the detail you need gets loaded.
 1. **Frame** — is an LLM even right? Set measurable success/failure/budget targets.
 2. **Design** — simplest adequate pattern (prompt < workflow < RAG < agent).
 3. **Eval harness FIRST** — dataset + graders + baseline. The core discipline.
-4. **Prompt** — iterate one variable at a time, scored against evals.
+4. **Prompt & context** — iterate one variable at a time, scored against evals;
+   for multi-step work this becomes **context engineering** (curate the window).
 5. **RAG** — add retrieval when knowledge is external; measure it separately.
-6. **Agents** — only when steps are unknowable in advance; constrain hard.
+6. **Agents** — only when steps are unknowable in advance; constrain hard. Built
+   well via **harness engineering** (tools/environment) and **loop engineering**
+   (verify + stop conditions).
 7. **Observability** — trace inputs/outputs/tokens/latency/cost/errors.
 8. **Test** — deterministic + regression evals in CI + adversarial/injection.
 9. **Cost & latency** — tiering, caching, streaming, budgets.
