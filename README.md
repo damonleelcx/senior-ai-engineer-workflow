@@ -8,11 +8,12 @@ scope → design → **evals before optimization** → prompt/RAG/agents → obs
 The guiding principle: **you cannot improve what you cannot measure.** Build the
 evaluation harness *before* you optimize the prompt.
 
-For agentic systems it goes deeper than prompts, into the three modern crafts a
+For agentic systems it goes deeper than prompts, into the four modern crafts a
 senior AI engineer actually spends their time on: **context engineering** (curate
 the whole window as state), **harness engineering** (the tools/environment/feedback
-around the model), and **loop engineering** (the control cycle — verification and
-stopping conditions). All three are measured against the same eval harness.
+around the model), **loop engineering** (the control cycle — verification and
+stopping conditions), and **memory engineering** (durable state across
+turns/sessions). All four are measured against the same eval harness.
 
 ## What's in here
 
@@ -26,6 +27,7 @@ references/
   context-engineering.md         # curate the whole window as state (agentic core)
   harness-engineering.md         # tools/environment/feedback around the model
   loop-engineering.md            # the control cycle: verify + stop conditions
+  memory.md                      # persistent state across turns/sessions
   rag.md                         # phase 5 — retrieval, measured separately
   agents.md                      # phase 6 — when to build an agent, and autonomy
   observability.md               # phase 7 — trace every call
@@ -57,8 +59,9 @@ via progressive disclosure, so only the detail you need gets loaded.
    for multi-step work this becomes **context engineering** (curate the window).
 5. **RAG** — add retrieval when knowledge is external; measure it separately.
 6. **Agents** — only when steps are unknowable in advance; constrain hard. Built
-   well via **harness engineering** (tools/environment) and **loop engineering**
-   (verify + stop conditions).
+   well via **harness engineering** (tools/environment), **loop engineering**
+   (verify + stop conditions), and **memory engineering** (durable state across
+   turns/sessions).
 7. **Observability** — trace inputs/outputs/tokens/latency/cost/errors.
 8. **Test** — deterministic + regression evals in CI + adversarial/injection.
 9. **Cost & latency** — tiering, caching, streaming, budgets.

@@ -66,12 +66,14 @@ Each phase links to a detailed playbook — read it before doing that phase's wo
 
 6. **Add agency (only if the task needs tools/multi-step)** — Whether to build an
    agent and how much autonomy to grant. The *craft* of building one well lives in
-   the three agentic disciplines below: **harness engineering** (the tools and
-   scaffolding) and **loop engineering** (the control cycle and stopping
-   conditions), on top of the context engineering from phase 4.
+   the four agentic disciplines below: **harness engineering** (the tools and
+   scaffolding), **loop engineering** (the control cycle and stopping conditions),
+   and **memory engineering** (durable state across turns/sessions), on top of the
+   context engineering from phase 4.
    → [references/agents.md](references/agents.md) ·
    [references/harness-engineering.md](references/harness-engineering.md) ·
-   [references/loop-engineering.md](references/loop-engineering.md)
+   [references/loop-engineering.md](references/loop-engineering.md) ·
+   [references/memory.md](references/memory.md)
 
 7. **Instrument observability** — Trace every LLM call: inputs, outputs, tokens,
    latency, cost, tool calls, and errors. You cannot debug production blind.
@@ -91,10 +93,10 @@ Each phase links to a detailed playbook — read it before doing that phase's wo
 The loop never truly ends: production failures become new eval cases, and you
 re-enter at phase 3. The eval set is the living memory of the system.
 
-## The three agentic disciplines (the modern core)
+## The four agentic disciplines (the modern core)
 
 The numbered phases give the *order of work*. But for any system beyond a single
-prompt — and above all for agents — the depth is in three cross-cutting crafts.
+prompt — and above all for agents — the depth is in four cross-cutting crafts.
 This is where a 2026 senior AI engineer actually spends their time; prompt
 wording is a small part of it. They apply mostly during phases 4–6, but they
 govern quality, cost, and reliability across the whole system.
@@ -123,11 +125,21 @@ govern quality, cost, and reliability across the whole system.
   wandering toward a plausible-but-wrong answer.
   → [references/loop-engineering.md](references/loop-engineering.md)
 
-They interlock: the **loop** decides *when* to act, verify, and compact; the
-**harness** provides the tools and environment each step runs in; **context
-engineering** governs *what the model sees* on every pass. Weak in any one and the
-other two can't save the system — and none of them can be tuned by feel, so they
-are all measured against the phase-3 eval harness.
+- **Memory engineering** — the persistent state that lives *outside* the window and
+  survives across turns, sessions, and tasks (a user's preferences, a decision made
+  200 steps ago, a lesson from a prior run). Engineer the full lifecycle — write
+  selectively, retrieve relevantly, update, forget — scope it safely (no cross-user
+  leakage), consolidate it periodically, and measure that it actually helps. This
+  is what lets an agent be coherent over time and improve with experience, rather
+  than start amnesiac every session.
+  → [references/memory.md](references/memory.md)
+
+They interlock: the **loop** decides *when* to act, verify, compact, and write to
+memory; the **harness** provides the tools and environment each step runs in;
+**memory** is the durable store outside the window; and **context engineering**
+governs *what the model sees* on every pass — including which memories get pulled
+back in. Weak in any one and the others can't save the system — and none of them
+can be tuned by feel, so they are all measured against the phase-3 eval harness.
 
 ## How to apply this skill in practice
 
@@ -172,6 +184,9 @@ These are the mistakes that separate a demo from a product. If you see the user
 - An agent loop with no verification step and no stall/stop conditions → it
   produces plausible-but-wrong output and burns budget wandering. Add a verifier
   that can reject, and real stopping conditions. (loop engineering)
+- Append-only memory that never updates or forgets → it bloats, surfaces stale or
+  contradictory "facts," and can leak across users. Engineer write/retrieve/update/
+  forget and scope it. (memory engineering)
 - Prompt injection / tool-use security treated as an afterthought → any system
   that puts untrusted text near tools is an injection target. (phase 8)
 

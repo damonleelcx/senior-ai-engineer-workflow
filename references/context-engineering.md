@@ -89,7 +89,11 @@ large, write it **outside** the context and keep only a pointer inside:
   disk, reference them by path, load on demand.
 
 This is what lets an agent work coherently across a task far longer than any
-single window could hold.
+single window could hold. When that offloaded state needs to persist *across* turns,
+sessions, or tasks — and to be written, updated, retrieved, and forgotten as a
+managed lifecycle — it becomes its own discipline: → [memory.md](memory.md).
+Context engineering decides what to pull *from* memory *into* the window; memory
+engineering owns the store itself.
 
 ## Long-horizon techniques (when the task outgrows one window)
 

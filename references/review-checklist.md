@@ -69,6 +69,20 @@ check back to the phase that owns it. Flag gaps by phase so the fix has a home.
 - [ ] Termination behavior and steps/tokens-per-task measured, not just final
       answer?
 
+## Memory (persistent state across turns/sessions, if present)
+- [ ] Full lifecycle engineered — write *selectively*, retrieve *relevantly*,
+      update in place, and forget/decay — not append-only?
+- [ ] Retrieval ranks by relevance + recency + importance, and caps how much lands
+      in the window (no over-retrieval)?
+- [ ] Contradictions resolved on write (newer supersedes) — no stale/conflicting
+      facts?
+- [ ] **Scoped correctly** — per-user/session/agent; no cross-user leakage?
+      (Treat a leak as a security bug.)
+- [ ] Privacy: retention/expiry, redaction, and a "forget me" path honored?
+- [ ] Periodic consolidation/reflection (merge, prune, distill) in place?
+- [ ] Validated before write to avoid memory poisoning (persisted hallucinations)?
+- [ ] Evaluated — does retrieved memory actually improve task success (ablate it)?
+
 ## Retrieval (phase 5, if present)
 - [ ] Chunking on semantic boundaries with sensible size/overlap and metadata?
 - [ ] Retrieval quality measured (recall@k)? Hybrid search considered?
